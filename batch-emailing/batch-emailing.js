@@ -64,12 +64,12 @@ grist.onRecords(function(records, mappings) {
 
 function prefillContentFromColumn() {
     const hasContentColumn = currentMappings && currentMappings.content;
-    
+
     if (hasContentColumn && allRecords.length > 0) {
         const firstRecord = allRecords[0];
         const mapped = grist.mapColumnNames(firstRecord);
         const columnContent = mapped.content;
-        
+
         if (columnContent && columnContent.trim()) {
             if (!emailContent.value.trim()) {
                 emailContent.value = columnContent;
@@ -87,7 +87,7 @@ function createRecipientElement(email, isRemoved = false) {
     div.className = `recipient${isRemoved ? ' removed' : ''}`;
 
     div.innerHTML = `
-        <span>${email}</span>
+        <span class="email"></span>
         <div class="actions">
             ${isRemoved ? 
                 `<button class="btn-icon btn-success" data-action="restore" title="Restore">↩</button>` :
@@ -95,6 +95,7 @@ function createRecipientElement(email, isRemoved = false) {
             }
         </div>
     `;
+    div.querySelector(".email").textContent = email;
 
     const actionBtn = div.querySelector('[data-action]');
     actionBtn.addEventListener('click', () => {
@@ -141,11 +142,12 @@ function updateManualEmailsDisplay() {
             const div = document.createElement('div');
             div.className = 'manual-email';
             div.innerHTML = `
-                <span>${email}<span class="tag">Manual</span></span>
+                <span><span class="email"></span><span class="tag">Manual</span></span>
                 <div class="actions">
                     <button class="btn-icon btn-danger" data-action="remove" title="Remove">×</button>
                 </div>
             `;
+            div.querySelector(".email").textContent = email;
 
             const removeBtn = div.querySelector('[data-action="remove"]');
             removeBtn.addEventListener('click', () => {
@@ -261,7 +263,7 @@ sendEmailBtn.addEventListener('click', function() {
         return;
     }
 
-    const mailtoUrl = `mailto:${replyTo}?bcc=${activeEmails.join(',')}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(content)}`;
+    const mailtoUrl = `mailto:${encodeURIComponent(replyTo)}?bcc=${encodeURIComponent(activeEmails.join(','))}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(content)}`;
 
     window.location.href = mailtoUrl;
 
